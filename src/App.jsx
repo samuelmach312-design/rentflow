@@ -9,6 +9,7 @@ import Login from './pages/Login'
 import Landing from './pages/Landing'
 import Pay from './pages/Pay'
 import Caretakers from './pages/Caretakers'
+import Reports from './pages/Reports'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -42,6 +43,7 @@ export default function App() {
             <Link to="/payments" style={{ display: 'block', color: 'white', margin: '15px 0' }}>Payments</Link>
             <Link to="/pay" style={{ display: 'block', color: 'white', margin: '15px 0' }}>💳 Upgrade / Pay</Link>
             <Link to="/caretakers" className={isActive('/caretakers')}>👷 Caretakers</Link>
+            <Link to="/reports" className={isActive('/reports')}>📄 Reports</Link>
             <button onClick={logout} style={{ marginTop: 30, background: '#ef4444', color: 'white', border: 'none', padding: '10px 15px', borderRadius: 5, cursor: 'pointer' }}>Logout</button>
           </div>
           <div style={{ flex: 1, padding: 30, background: '#f3f4f6' }}>
@@ -52,6 +54,7 @@ export default function App() {
               <Route path="/payments" element={<Payments />} />
               <Route path="/login" element={<Navigate to="/" />} />
               <Route path="/pay" element={<Pay />} />
+              <Route path="/reports" element={<Reports />} />
             </Routes>
           </div>
         </div>
