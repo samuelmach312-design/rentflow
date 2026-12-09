@@ -10,6 +10,7 @@ import Landing from './pages/Landing'
 import Pay from './pages/Pay'
 import Caretakers from './pages/Caretakers'
 import Reports from './pages/Reports'
+import TenantPortal from './pages/TenantPortal'
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="*" element={<Navigate to="/" />} />
             <Route path="/caretakers" element={<Caretakers />} />
+            <Route path="/tenant" element={<TenantPortal />} />
           </Routes>
         </div>
       ) : (
