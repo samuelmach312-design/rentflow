@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react'
-import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom'
 import { supabase } from './supabaseClient'
 import Dashboard from './pages/Dashboard'
 import Properties from './pages/Properties'
@@ -7,6 +7,28 @@ import Tenants from './pages/Tenants'
 import Payments from './pages/Payments'
 import Login from './pages/Login'
 import Landing from './pages/Landing'
+
+function Sidebar({ user, onLogout }) {
+  const loc = useLocation()
+  const isActive = (p) => loc.pathname === p ? 'sidebar-link active' : 'sidebar-link'
+  return (
+    <div style={{ width: 260, background: '#0f172a', color: 'white', padding: 22, display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 30 }}>
+        <div style={{ width: 40, height: 40, background: '#4f46e5', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 800 }}>R</div>
+        <div><div style={{ fontSize: 20, fontWeight: 800, letterSpacing: '-0.5px' }}>RentFlow</div><div style={{ fontSize: 11, color: '#94a3b8' }}>Landlord Suite</div></div>
+      </div>
+      <Link to="/" className={isActive('/')}>📊 Dashboard</Link>
+      <Link to="/properties" className={isActive('/properties')}>🏢 Properties</Link>
+      <Link to="/tenants" className={isActive('/tenants')}>👥 Tenants & Units</Link>
+      <Link to="/payments" className={isActive('/payments')}>💳 Payments</Link>
+      <div style={{ marginTop: 'auto', background: '#1e293b', padding: 14, borderRadius: 12 }}>
+        <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.email}</div>
+        <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 4 }}>Pro Plan • Active</div>
+        <button onClick={onLogout} style={{ marginTop: 12, width: '100%', padding: '10px', background: '#ef4444', color: 'white', borderRadius: 8 }}>Logout</button>
+      </div>
+    </div>
+  )
+}
 
 export default function App() {
   const [user, setUser] = useState(null)
@@ -21,7 +43,7 @@ export default function App() {
   return (
     <BrowserRouter>
       {!user ? (
-        <div style={{ background: '#f3f4f6', minHeight: '100vh', padding: 20 }}>
+        <div style={{ background: '#f8fafc', minHeight: '100vh' }}>
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
@@ -29,17 +51,9 @@ export default function App() {
           </Routes>
         </div>
       ) : (
-        <div style={{ display: 'flex', minHeight: '100vh', fontFamily: 'sans-serif' }}>
-          <div style={{ width: 220, background: '#111827', color: 'white', padding: 20 }}>
-            <h2>RentFlow</h2>
-            <p style={{ fontSize: 12, color: '#9ca3af' }}>{user.email}</p>
-            <Link to="/" style={{ display: 'block', color: 'white', margin: '15px 0' }}>Dashboard</Link>
-            <Link to="/properties" style={{ display: 'block', color: 'white', margin: '15px 0' }}>Properties</Link>
-            <Link to="/tenants" style={{ display: 'block', color: 'white', margin: '15px 0' }}>Tenants</Link>
-            <Link to="/payments" style={{ display: 'block', color: 'white', margin: '15px 0' }}>Payments</Link>
-            <button onClick={logout} style={{ marginTop: 30, background: '#ef4444', color: 'white', border: 'none', padding: '10px 15px', borderRadius: 5, cursor: 'pointer' }}>Logout</button>
-          </div>
-          <div style={{ flex: 1, padding: 30, background: '#f3f4f6' }}>
+        <div style={{ display: 'flex', minHeight: '100vh' }}>
+          <Sidebar user={user} onLogout={logout} />
+          <div style={{ flex: 1, padding: 32, maxWidth: 1100, margin: '0 auto', width: '100%' }}>
             <Routes>
               <Route path="/" element={<Dashboard />} />
               <Route path="/properties" element={<Properties />} />
