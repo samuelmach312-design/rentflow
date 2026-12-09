@@ -6,20 +6,24 @@ export default function Tenants() {
   const [props, setProps] = useState([])
   const [form, setForm] = useState({ full_name: '', phone: '', unit_id: '', property_id: '', unit_name: '', rent_amount: '' })
   async function load() {
-    const { data: t } = await supabase.from('tenants').select('*, units(unit_name, rent_amount)')
-    const { data: u } = await supabase.from('units').select('*')
-    const { data: p } = await supabase.from('properties').select('*')
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    const { data: t } = await supabase.from('tenants').select('*, units(unit_name, rent_amount)').eq('user_id', user.id)
+    const { data: u } = await supabase.from('units').select('*').eq('user_id', user.id)
+    const { data: p } = await supabase.from('properties').select('*').eq('user_id', user.id)
     setTenants(t || []); setUnits(u || []); setProps(p || [])
   }
   useEffect(() => { load() }, [])
   async function addUnit(e) {
     e.preventDefault()
-    await supabase.from('units').insert([{ property_id: form.property_id, unit_name: form.unit_name, rent_amount: parseInt(form.rent_amount) }])
+    const { data: { user } } = await supabase.auth.getUser()
+    await supabase.from('units').insert([{ property_id: form.property_id, unit_name: form.unit_name, rent_amount: parseInt(form.rent_amount), user_id: user.id }])
     setForm({ ...form, unit_name: '', rent_amount: '' }); load()
   }
   async function addTenant(e) {
     e.preventDefault()
-    await supabase.from('tenants').insert([{ full_name: form.full_name, phone: form.phone, unit_id: form.unit_id }])
+    const { data: { user } } = await supabase.auth.getUser()
+    await supabase.from('tenants').insert([{ full_name: form.full_name, phone: form.phone, unit_id: form.unit_id, user_id: user.id }])
     setForm({ ...form, full_name: '', phone: '' }); load()
   }
   return (

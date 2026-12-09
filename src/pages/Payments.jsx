@@ -5,14 +5,17 @@ export default function Payments() {
   const [payments, setPayments] = useState([])
   const [form, setForm] = useState({ tenant_id: '', amount: '', month: new Date().toISOString().slice(0, 7), mpesa_code: '' })
   async function load() {
-    const { data: t } = await supabase.from('tenants').select('*')
-    const { data: p } = await supabase.from('payments').select('*, tenants(full_name)').order('created_at', { ascending: false })
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+    const { data: t } = await supabase.from('tenants').select('*').eq('user_id', user.id)
+    const { data: p } = await supabase.from('payments').select('*, tenants(full_name)').eq('user_id', user.id).order('created_at', { ascending: false })
     setTenants(t || []); setPayments(p || [])
   }
   useEffect(() => { load() }, [])
   async function add(e) {
     e.preventDefault()
-    await supabase.from('payments').insert([{ tenant_id: form.tenant_id, amount: parseInt(form.amount), month: form.month, mpesa_code: form.mpesa_code }])
+    const { data: { user } } = await supabase.auth.getUser()
+    await supabase.from('payments').insert([{ tenant_id: form.tenant_id, amount: parseInt(form.amount), month: form.month, mpesa_code: form.mpesa_code, user_id: user.id }])
     setForm({ ...form, amount: '', mpesa_code: '' }); load()
   }
   return (

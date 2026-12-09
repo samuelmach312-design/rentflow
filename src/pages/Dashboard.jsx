@@ -6,8 +6,10 @@ export default function Dashboard() {
   const currentMonth = new Date().toISOString().slice(0, 7)
   useEffect(() => {
     async function load() {
-      const { data: t } = await supabase.from('tenants').select('*, units(rent_amount, unit_name)')
-      const { data: p } = await supabase.from('payments').select('*').eq('month', currentMonth)
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+      const { data: t } = await supabase.from('tenants').select('*, units(rent_amount, unit_name)').eq('user_id', user.id)
+      const { data: p } = await supabase.from('payments').select('*').eq('month', currentMonth).eq('user_id', user.id)
       setTenants(t || []); setPayments(p || [])
     }
     load()

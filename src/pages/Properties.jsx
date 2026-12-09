@@ -5,13 +5,15 @@ export default function Properties() {
   const [name, setName] = useState('')
   const [location, setLocation] = useState('')
   async function load() {
-    const { data } = await supabase.from('properties').select('*').order('created_at', { ascending: false })
+    const { data: { user } } = await supabase.auth.getUser()
+    const { data } = await supabase.from('properties').select('*').eq('user_id', user.id).order('created_at', { ascending: false })
     setProps(data || [])
   }
   useEffect(() => { load() }, [])
   async function add(e) {
     e.preventDefault()
-    await supabase.from('properties').insert([{ name, location }])
+    const { data: { user } } = await supabase.auth.getUser()
+    await supabase.from('properties').insert([{ name, location, user_id: user.id }])
     setName(''); setLocation(''); load()
   }
   return (
