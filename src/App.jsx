@@ -7,6 +7,7 @@ import Tenants from './pages/Tenants'
 import Payments from './pages/Payments'
 import Login from './pages/Login'
 import Landing from './pages/Landing'
+import Pay from './pages/Pay'
 
 function Sidebar({ user, onLogout }) {
   const loc = useLocation()
@@ -21,6 +22,7 @@ function Sidebar({ user, onLogout }) {
       <Link to="/properties" className={isActive('/properties')}>🏢 Properties</Link>
       <Link to="/tenants" className={isActive('/tenants')}>👥 Tenants & Units</Link>
       <Link to="/payments" className={isActive('/payments')}>💳 Payments</Link>
+      <Link to="/pay" className={isActive('/pay')}>💳 Upgrade / Pay</Link>
       <div style={{ marginTop: 'auto', background: '#1e293b', padding: 14, borderRadius: 12 }}>
         <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.email}</div>
         <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 4 }}>Pro Plan • Active</div>
@@ -60,6 +62,7 @@ export default function App() {
               <Route path="/tenants" element={<Tenants />} />
               <Route path="/payments" element={<Payments />} />
               <Route path="/login" element={<Navigate to="/" />} />
+              <Route path="/pay" element={<Pay />} />
             </Routes>
           </div>
         </div>
