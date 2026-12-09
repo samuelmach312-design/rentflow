@@ -46,7 +46,7 @@ export default function App() {
     const signupDate = new Date(currentUser.created_at)
     const now = new Date()
     const daysSince = Math.floor((now - signupDate) / (1000 * 60 * 60 * 24))
-    const left = 30 - daysSince
+    const left = 0 - daysSince
     setDaysLeft(left)
     setHasAccess(left > 0)
   }
