@@ -16,7 +16,7 @@ function Sidebar({ user, onLogout }) {
     <div style={{ width: 260, background: '#0f172a', color: 'white', padding: 22, display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 30 }}>
         <div style={{ width: 40, height: 40, background: '#4f46e5', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 800 }}>R</div>
-        <div><div style={{ fontSize: 20, fontWeight: 800, letterSpacing: '-0.5px' }}>RentFlow</div><div style={{ fontSize: 11, color: '#94a3b8' }}>Landlord Suite</div></div>
+        <div><div style={{ fontSize: 20, fontWeight: 800 }}>RentFlow</div><div style={{ fontSize: 11, color: '#94a3b8' }}>Landlord Suite</div></div>
       </div>
       <Link to="/" className={isActive('/')}>📊 Dashboard</Link>
       <Link to="/properties" className={isActive('/properties')}>🏢 Properties</Link>
@@ -24,8 +24,7 @@ function Sidebar({ user, onLogout }) {
       <Link to="/payments" className={isActive('/payments')}>💳 Payments</Link>
       <Link to="/pay" className={isActive('/pay')}>💳 Upgrade / Pay</Link>
       <div style={{ marginTop: 'auto', background: '#1e293b', padding: 14, borderRadius: 12 }}>
-        <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{user.email}</div>
-        <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 4 }}>Pro Plan • Active</div>
+        <div style={{ fontSize: 13, fontWeight: 600 }}>{user.email}</div>
         <button onClick={onLogout} style={{ marginTop: 12, width: '100%', padding: '10px', background: '#ef4444', color: 'white', borderRadius: 8 }}>Logout</button>
       </div>
     </div>
@@ -35,13 +34,41 @@ function Sidebar({ user, onLogout }) {
 export default function App() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [hasAccess, setHasAccess] = useState(true)
+  const [daysLeft, setDaysLeft] = useState(30)
+
+  async function checkAccess(currentUser) {
+    if (!currentUser) { setHasAccess(true); return }
+    // Check if they have active subscription
+    const { data: subs } = await supabase.from('subscriptions').select('*').eq('user_id', currentUser.id).eq('status', 'active').order('created_at', { ascending: false }).limit(1)
+    if (subs && subs.length > 0) { setHasAccess(true); setDaysLeft(999); return }
+    // No active sub - check trial: 30 days from signup
+    const signupDate = new Date(currentUser.created_at)
+    const now = new Date()
+    const daysSince = Math.floor((now - signupDate) / (1000 * 60 * 60 * 24))
+    const left = 30 - daysSince
+    setDaysLeft(left)
+    setHasAccess(left > 0)
+  }
+
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setUser(data.session?.user || null); setLoading(false) })
-    const { data: listener } = supabase.auth.onAuthStateChange((_e, session) => setUser(session?.user || null))
+    supabase.auth.getSession().then(async ({ data }) => {
+      const u = data.session?.user || null
+      setUser(u)
+      if (u) await checkAccess(u)
+      setLoading(false)
+    })
+    const { data: listener } = supabase.auth.onAuthStateChange(async (_e, session) => {
+      const u = session?.user || null
+      setUser(u)
+      if (u) await checkAccess(u)
+    })
     return () => listener.subscription.unsubscribe()
   }, [])
+
   if (loading) return <p style={{ padding: 30 }}>Loading...</p>
   async function logout() { await supabase.auth.signOut(); window.location.href = '/' }
+
   return (
     <BrowserRouter>
       {!user ? (
@@ -52,17 +79,31 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" />} />
           </Routes>
         </div>
+      ) : !hasAccess ? (
+        <div style={{ minHeight: '100vh', background: '#f8fafc', padding: 20 }}>
+          <div style={{ maxWidth: 600, margin: '40px auto', textAlign: 'center' }}>
+            <h1>⏰ Free Trial Ended</h1>
+            <p style={{ margin: '12px 0' }}>Your 30-day free trial is over. Pay to continue using RentFlow and keep your tenants data.</p>
+            <Pay />
+            <button onClick={logout} style={{ marginTop: 20, padding: '10px 20px', background: '#ef4444', color: 'white', borderRadius: 8 }}>Logout</button>
+          </div>
+        </div>
       ) : (
         <div style={{ display: 'flex', minHeight: '100vh' }}>
           <Sidebar user={user} onLogout={logout} />
           <div style={{ flex: 1, padding: 32, maxWidth: 1100, margin: '0 auto', width: '100%' }}>
+            {daysLeft <= 7 && daysLeft !== 999 && (
+              <div style={{ background: '#fef3c7', padding: 14, borderRadius: 10, marginBottom: 20 }}>
+                ⚠️ Trial ends in {daysLeft} days - <Link to="/pay">Pay now to keep access</Link>
+              </div>
+            )}
             <Routes>
               <Route path="/" element={<Dashboard />} />
               <Route path="/properties" element={<Properties />} />
               <Route path="/tenants" element={<Tenants />} />
               <Route path="/payments" element={<Payments />} />
-              <Route path="/login" element={<Navigate to="/" />} />
               <Route path="/pay" element={<Pay />} />
+              <Route path="/login" element={<Navigate to="/" />} />
             </Routes>
           </div>
         </div>
