@@ -1,23 +1,136 @@
 ﻿import { useEffect, useState } from 'react'
-export default function InstallButton() {
-  const [deferred, setDeferred] = useState(null)
-  const [installed, setInstalled] = useState(false)
-  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom'
+import { supabase } from './supabaseClient'
+import Dashboard from './pages/Dashboard'
+import Properties from './pages/Properties'
+import Tenants from './pages/Tenants'
+import Payments from './pages/Payments'
+import Login from './pages/Login'
+import Landing from './pages/Landing'
+import Pay from './pages/Pay'
+import Caretakers from './pages/Caretakers'
+import Reports from './pages/Reports'
+import TenantPortal from './pages/TenantPortal'
+import InstallButton from './pages/InstallButton'
+
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
   useEffect(() => {
-    const handler = (e) => { e.preventDefault(); setDeferred(e) }
-    window.addEventListener('beforeinstallprompt', handler)
-    window.addEventListener('appinstalled', () => { setInstalled(true); setDeferred(null) })
-    if (window.matchMedia('(display-mode: standalone)').matches) setInstalled(true)
-    return () => window.removeEventListener('beforeinstallprompt', handler)
+    const onResize = () => setIsMobile(window.innerWidth < 768)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
   }, [])
-  // Hide button completely on iPhone - they just use browser, no install needed
-  if (isIOS) return null
-  if (installed) return <p style={{ fontSize: 12, color: '#16a34a', marginTop: 10 }}>App Installed</p>
-  if (!deferred) return null
-  async function install() {
-    deferred.prompt()
-    const { outcome } = await deferred.userChoice
-    if (outcome === 'accepted') setDeferred(null)
+  return isMobile
+}
+
+function Sidebar({ user, onLogout }) {
+  const loc = useLocation()
+  const isMobile = useIsMobile()
+  const isActive = (p) => loc.pathname === p ? 'sidebar-link active' : 'sidebar-link'
+  return (
+    <div style={isMobile ? { width: '100%', background: '#0f172a', color: 'white', padding: 14 } : { width: 260, background: '#0f172a', color: 'white', padding: 22, display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh', flexShrink: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: isMobile ? 12 : 30 }}>
+        <div style={{ width: 40, height: 40, background: '#4f46e5', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 800 }}>R</div>
+        <div><div style={{ fontSize: 20, fontWeight: 800 }}>RentFlow</div><div style={{ fontSize: 11, color: '#94a3b8' }}>Landlord Suite</div></div>
+      </div>
+      <div style={isMobile ? { display: 'flex', flexWrap: 'wrap', gap: 6 } : { display: 'flex', flexDirection: 'column' }}>
+        <Link to="/" className={isActive('/')}>Dashboard</Link>
+        <Link to="/properties" className={isActive('/properties')}>Properties</Link>
+        <Link to="/tenants" className={isActive('/tenants')}>Tenants & Units</Link>
+        <Link to="/payments" className={isActive('/payments')}>Payments</Link>
+        <Link to="/caretakers" className={isActive('/caretakers')}>Caretakers</Link>
+        <Link to="/reports" className={isActive('/reports')}>Reports</Link>
+        <Link to="/pay" className={isActive('/pay')}>Upgrade / Pay</Link>
+      </div>
+      <InstallButton />
+      <div style={{ marginTop: isMobile ? 12 : 'auto', background: '#1e293b', padding: 14, borderRadius: 12 }}>
+        <div style={{ fontSize: 13, fontWeight: 600 }}>{user.email}</div>
+        <button onClick={onLogout} style={{ marginTop: 12, width: '100%', padding: '10px', background: '#ef4444', color: 'white', borderRadius: 8 }}>Logout</button>
+      </div>
+    </div>
+  )
+}
+
+export default function App() {
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [hasAccess, setHasAccess] = useState(true)
+  const [daysLeft, setDaysLeft] = useState(30)
+  const isMobile = useIsMobile()
+
+  async function checkAccess(currentUser) {
+    if (!currentUser) { setHasAccess(true); return }
+    const { data: subs } = await supabase.from('subscriptions').select('*').eq('user_id', currentUser.id).eq('status', 'active').order('created_at', { ascending: false }).limit(1)
+    if (subs && subs.length > 0) { setHasAccess(true); setDaysLeft(999); return }
+    const signupDate = new Date(currentUser.created_at)
+    const now = new Date()
+    const daysSince = Math.floor((now - signupDate) / (1000 * 60 * 60 * 24))
+    const left = 30 - daysSince
+    setDaysLeft(left)
+    setHasAccess(left > 0)
   }
-  return <button onClick={install} style={{ width: '100%', padding: '12px', background: '#4f46e5', color: 'white', borderRadius: 10, marginTop: 10, fontWeight: 700 }}>Install RentFlow App</button>
+
+  useEffect(() => {
+    supabase.auth.getSession().then(async ({ data }) => {
+      const u = data.session?.user || null
+      setUser(u)
+      if (u) await checkAccess(u)
+      setLoading(false)
+    })
+    const { data: listener } = supabase.auth.onAuthStateChange(async (_e, session) => {
+      const u = session?.user || null
+      setUser(u)
+      if (u) await checkAccess(u)
+    })
+    return () => listener.subscription.unsubscribe()
+  }, [])
+
+  if (loading) return <p style={{ padding: 30 }}>Loading...</p>
+  async function logout() { await supabase.auth.signOut(); window.location.href = '/' }
+
+  return (
+    <BrowserRouter>
+      {!user ? (
+        <div style={{ background: '#f8fafc', minHeight: '100vh' }}>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/tenant" element={<TenantPortal />} />
+            <Route path="*" element={<Navigate to="/" />} />
+          </Routes>
+        </div>
+      ) : !hasAccess ? (
+        <div style={{ minHeight: '100vh', background: '#f8fafc', padding: 20 }}>
+          <div style={{ maxWidth: 600, margin: '40px auto', textAlign: 'center' }}>
+            <h1>Free Trial Ended</h1>
+            <p style={{ margin: '12px 0' }}>Your 30-day free trial is over. Pay to continue.</p>
+            <Pay />
+            <button onClick={logout} style={{ marginTop: 20, padding: '10px 20px', background: '#ef4444', color: 'white', borderRadius: 8 }}>Logout</button>
+          </div>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', minHeight: '100vh' }}>
+          <Sidebar user={user} onLogout={logout} />
+          <div style={{ flex: 1, padding: isMobile ? 16 : 32, maxWidth: 1100, margin: '0 auto', width: '100%' }}>
+            {daysLeft <= 7 && daysLeft !== 999 && (
+              <div style={{ background: '#fef3c7', padding: 14, borderRadius: 10, marginBottom: 20 }}>
+                Trial ends in {daysLeft} days - <Link to="/pay">Pay now to keep access</Link>
+              </div>
+            )}
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/properties" element={<Properties />} />
+              <Route path="/tenants" element={<Tenants />} />
+              <Route path="/payments" element={<Payments />} />
+              <Route path="/caretakers" element={<Caretakers />} />
+              <Route path="/reports" element={<Reports />} />
+              <Route path="/pay" element={<Pay />} />
+              <Route path="/tenant" element={<TenantPortal />} />
+              <Route path="/login" element={<Navigate to="/" />} />
+            </Routes>
+          </div>
+        </div>
+      )}
+    </BrowserRouter>
+  )
 }
