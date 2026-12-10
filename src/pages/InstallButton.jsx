@@ -10,14 +10,16 @@ export default function InstallButton() {
     if (window.matchMedia('(display-mode: standalone)').matches) setInstalled(true)
     return () => window.removeEventListener('beforeinstallprompt', handler)
   }, [])
-  // Hide button completely on iPhone - they just use browser, no install needed
   if (isIOS) return null
   if (installed) return <p style={{ fontSize: 12, color: '#16a34a', marginTop: 10 }}>App Installed</p>
-  if (!deferred) return null
   async function install() {
-    deferred.prompt()
-    const { outcome } = await deferred.userChoice
-    if (outcome === 'accepted') setDeferred(null)
+    if (deferred) {
+      deferred.prompt()
+      const { outcome } = await deferred.userChoice
+      if (outcome === 'accepted') setDeferred(null)
+      return
+    }
+    alert('In Chrome: Tap 3 dots top right, then Install app / Add to Home Screen')
   }
   return <button onClick={install} style={{ width: '100%', padding: '12px', background: '#4f46e5', color: 'white', borderRadius: 10, marginTop: 10, fontWeight: 700 }}>Install RentFlow App</button>
 }
