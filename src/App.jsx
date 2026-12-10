@@ -12,6 +12,7 @@ import Caretakers from './pages/Caretakers'
 import Reports from './pages/Reports'
 import TenantPortal from './pages/TenantPortal'
 import InstallButton from './pages/InstallButton'
+import Preloader from './components/Preloader'
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
@@ -54,6 +55,7 @@ function Sidebar({ user, onLogout }) {
 export default function App() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [showSplash, setShowSplash] = useState(true)
   const [hasAccess, setHasAccess] = useState(true)
   const [daysLeft, setDaysLeft] = useState(30)
   const isMobile = useIsMobile()
@@ -82,10 +84,11 @@ export default function App() {
       setUser(u)
       if (u) await checkAccess(u)
     })
-    return () => listener.subscription.unsubscribe()
+    const timer = setTimeout(() => setShowSplash(false), 1800)
+    return () => { listener.subscription.unsubscribe(); clearTimeout(timer) }
   }, [])
 
-  if (loading) return <p style={{ padding: 30 }}>Loading...</p>
+  if (loading || showSplash) return <Preloader />
   async function logout() { await supabase.auth.signOut(); window.location.href = '/' }
 
   return (
