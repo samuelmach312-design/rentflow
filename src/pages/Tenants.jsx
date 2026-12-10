@@ -30,9 +30,21 @@ export default function Tenants() {
     const { error } = await supabase.from('tenants').insert([{ ...tenantForm, user_id: user.id }])
     if (error) alert(error.message); else { setTenantForm({ full_name: '', phone: '', unit_id: '' }); load() }
   }
-  async function deleteTenant(id) {
-    if (!confirm('Delete this tenant?')) return
-    await supabase.from('tenants').delete().eq('id', id); load()
+  async function deleteTenant(id, name) {
+    if (!confirm(`Delete ${name} and all their payment history? This cannot be undone.`)) return
+    await supabase.from('payments').delete().eq('tenant_id', id)
+    const { error } = await supabase.from('tenants').delete().eq('id', id)
+    if (error) alert(error.message)
+    else alert(`${name} deleted successfully`)
+    load()
+  }
+  async function deleteUnit(id, name) {
+    const hasTenant = tenants.find(t => t.unit_id === id)
+    if (hasTenant) { alert(`Cannot delete Unit ${name} - ${hasTenant.full_name} is still in it. Delete tenant first.`); return }
+    if (!confirm(`Delete Unit ${name}?`)) return
+    const { error } = await supabase.from('units').delete().eq('id', id)
+    if (error) alert(error.message)
+    load()
   }
   function waLink(t) {
     const phone = (t.phone || '').replace(/[^0-9]/g, '')
@@ -53,6 +65,13 @@ export default function Tenants() {
           <input className="input" style={{ maxWidth: 200 }} placeholder="Rent e.g. 5000" type="number" value={unitForm.rent_amount} onChange={e => setUnitForm({ ...unitForm, rent_amount: e.target.value })} required />
           <button className="btn-primary">+ Add Unit</button>
         </form>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 14 }}>
+          {units.map(u => (
+            <div key={u.id} style={{ background: '#f8fafc', border: '1px solid #e2e8f0', padding: '8px 12px', borderRadius: 8, fontSize: 13 }}>
+              {u.properties?.name} - {u.unit_name} - Ksh {u.rent_amount} <button onClick={() => deleteUnit(u.id, u.unit_name)} style={{ marginLeft: 6, background: 'none', color: '#dc2626', cursor: 'pointer', fontWeight: 700 }}>✕</button>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="card">
@@ -75,7 +94,7 @@ export default function Tenants() {
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
             <a href={waLink(t)} target="_blank" rel="noreferrer"><button className="btn-green">WhatsApp</button></a>
-            <button className="btn-danger" onClick={() => deleteTenant(t.id)}>Delete</button>
+            <button className="btn-danger" onClick={() => deleteTenant(t.id, t.full_name)}>🗑 Delete Tenant</button>
           </div>
         </div>
       ))}
