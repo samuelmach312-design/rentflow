@@ -11,6 +11,7 @@ import Pay from './pages/Pay'
 import Caretakers from './pages/Caretakers'
 import Reports from './pages/Reports'
 import TenantPortal from './pages/TenantPortal'
+import InstallButton from './pages/InstallButton'
 
 function Sidebar({ user, onLogout }) {
   const loc = useLocation()
@@ -28,6 +29,7 @@ function Sidebar({ user, onLogout }) {
       <Link to="/caretakers" className={isActive('/caretakers')}>Caretakers</Link>
       <Link to="/reports" className={isActive('/reports')}>Reports</Link>
       <Link to="/pay" className={isActive('/pay')}>Upgrade / Pay</Link>
+      <InstallButton />
       <div style={{ marginTop: 'auto', background: '#1e293b', padding: 14, borderRadius: 12 }}>
         <div style={{ fontSize: 13, fontWeight: 600 }}>{user.email}</div>
         <button onClick={onLogout} style={{ marginTop: 12, width: '100%', padding: '10px', background: '#ef4444', color: 'white', borderRadius: 8 }}>Logout</button>
@@ -87,7 +89,7 @@ export default function App() {
         <div style={{ minHeight: '100vh', background: '#f8fafc', padding: 20 }}>
           <div style={{ maxWidth: 600, margin: '40px auto', textAlign: 'center' }}>
             <h1>Free Trial Ended</h1>
-            <p style={{ margin: '12px 0' }}>Your 30-day free trial is over. Pay to continue using RentFlow.</p>
+            <p style={{ margin: '12px 0' }}>Your 30-day free trial is over. Pay to continue.</p>
             <Pay />
             <button onClick={logout} style={{ marginTop: 20, padding: '10px 20px', background: '#ef4444', color: 'white', borderRadius: 8 }}>Logout</button>
           </div>
