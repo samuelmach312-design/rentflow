@@ -14,6 +14,10 @@ import TenantPortal from './pages/TenantPortal'
 import InstallButton from './pages/InstallButton'
 import Preloader from './components/Preloader'
 import AI from './pages/AI'
+import BottomNav from './components/BottomNav'
+import Profile from './pages/Profile'
+import Notifications from './pages/Notifications'
+import More from './pages/More'
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
@@ -43,6 +47,8 @@ function Sidebar({ user, onLogout }) {
         <Link to="/caretakers" className={isActive('/caretakers')}>Caretakers</Link>
         <Link to="/reports" className={isActive('/reports')}>Reports</Link>
         <Link to="/ai" className={isActive('/ai')}>🤖 AI Assistant</Link>
+        <Link to="/profile" className={isActive('/profile')}>👤 Profile</Link>
+        <Link to="/notifications" className={isActive('/notifications')}>🔔 Notifications</Link>
         <Link to="/pay" className={isActive('/pay')}>Upgrade / Pay</Link>
       </div>
       <InstallButton />
@@ -116,7 +122,7 @@ export default function App() {
       ) : (
         <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', minHeight: '100vh' }}>
           <Sidebar user={user} onLogout={logout} />
-          <div style={{ flex: 1, padding: isMobile ? 16 : 32, maxWidth: 1100, margin: '0 auto', width: '100%' }}>
+          <div style={{ flex: 1, padding: isMobile ? 16 : 32, paddingBottom: 90, maxWidth: 1100, margin: '0 auto', width: '100%' }}>
             {daysLeft <= 7 && daysLeft !== 999 && (
               <div style={{ background: '#fef3c7', padding: 14, borderRadius: 10, marginBottom: 20 }}>
                 Trial ends in {daysLeft} days - <Link to="/pay">Pay now to keep access</Link>
@@ -130,11 +136,15 @@ export default function App() {
               <Route path="/caretakers" element={<Caretakers />} />
               <Route path="/reports" element={<Reports />} />
               <Route path="/ai" element={<AI />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/notifications" element={<Notifications />} />
+              <Route path="/more" element={<More />} />
               <Route path="/pay" element={<Pay />} />
               <Route path="/tenant" element={<TenantPortal />} />
               <Route path="/login" element={<Navigate to="/" />} />
             </Routes>
           </div>
+          <BottomNav />
         </div>
       )}
     </BrowserRouter>
