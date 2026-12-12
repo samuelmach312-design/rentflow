@@ -13,6 +13,7 @@ import Reports from './pages/Reports'
 import TenantPortal from './pages/TenantPortal'
 import InstallButton from './pages/InstallButton'
 import Preloader from './components/Preloader'
+import AI from './pages/AI'
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
@@ -41,6 +42,7 @@ function Sidebar({ user, onLogout }) {
         <Link to="/payments" className={isActive('/payments')}>Payments</Link>
         <Link to="/caretakers" className={isActive('/caretakers')}>Caretakers</Link>
         <Link to="/reports" className={isActive('/reports')}>Reports</Link>
+        <Link to="/ai" className={isActive('/ai')}>🤖 AI Assistant</Link>
         <Link to="/pay" className={isActive('/pay')}>Upgrade / Pay</Link>
       </div>
       <InstallButton />
@@ -127,6 +129,7 @@ export default function App() {
               <Route path="/payments" element={<Payments />} />
               <Route path="/caretakers" element={<Caretakers />} />
               <Route path="/reports" element={<Reports />} />
+              <Route path="/ai" element={<AI />} />
               <Route path="/pay" element={<Pay />} />
               <Route path="/tenant" element={<TenantPortal />} />
               <Route path="/login" element={<Navigate to="/" />} />
