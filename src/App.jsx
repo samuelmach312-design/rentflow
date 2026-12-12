@@ -33,13 +33,27 @@ function Sidebar({ user, onLogout }) {
   const loc = useLocation()
   const isMobile = useIsMobile()
   const isActive = (p) => loc.pathname === p ? 'sidebar-link active' : 'sidebar-link'
+  if (isMobile) {
+    return (
+      <div style={{ width: '100%', background: '#0f172a', color: 'white', padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ width: 36, height: 36, background: '#4f46e5', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 18, fontWeight: 800 }}>R</div>
+          <div><div style={{ fontSize: 18, fontWeight: 800 }}>RentFlow</div><div style={{ fontSize: 11, color: '#94a3b8' }}>Landlord Suite</div></div>
+        </div>
+        <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+          <Link to="/notifications" style={{ fontSize: 22, textDecoration: 'none' }}>🔔</Link>
+          <Link to="/profile" style={{ fontSize: 22, textDecoration: 'none' }}>👤</Link>
+        </div>
+      </div>
+    )
+  }
   return (
-    <div style={isMobile ? { width: '100%', background: '#0f172a', color: 'white', padding: 14 } : { width: 260, background: '#0f172a', color: 'white', padding: 22, display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh', flexShrink: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: isMobile ? 12 : 30 }}>
+    <div style={{ width: 260, background: '#0f172a', color: 'white', padding: 22, display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh', flexShrink: 0 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 30 }}>
         <div style={{ width: 40, height: 40, background: '#4f46e5', borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 800 }}>R</div>
         <div><div style={{ fontSize: 20, fontWeight: 800 }}>RentFlow</div><div style={{ fontSize: 11, color: '#94a3b8' }}>Landlord Suite</div></div>
       </div>
-      <div style={isMobile ? { display: 'flex', flexWrap: 'wrap', gap: 6 } : { display: 'flex', flexDirection: 'column' }}>
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
         <Link to="/" className={isActive('/')}>Dashboard</Link>
         <Link to="/properties" className={isActive('/properties')}>Properties</Link>
         <Link to="/tenants" className={isActive('/tenants')}>Tenants & Units</Link>
@@ -52,7 +66,7 @@ function Sidebar({ user, onLogout }) {
         <Link to="/pay" className={isActive('/pay')}>Upgrade / Pay</Link>
       </div>
       <InstallButton />
-      <div style={{ marginTop: isMobile ? 12 : 'auto', background: '#1e293b', padding: 14, borderRadius: 12 }}>
+      <div style={{ marginTop: 'auto', background: '#1e293b', padding: 14, borderRadius: 12 }}>
         <div style={{ fontSize: 13, fontWeight: 600 }}>{user.email}</div>
         <button onClick={onLogout} style={{ marginTop: 12, width: '100%', padding: '10px', background: '#ef4444', color: 'white', borderRadius: 8 }}>Logout</button>
       </div>
