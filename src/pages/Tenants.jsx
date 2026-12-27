@@ -1,6 +1,6 @@
 ﻿import { useEffect, useState } from 'react'
 import { supabase } from '../supabaseClient'
-import { Users, Building2, DoorOpen, UserPlus, MessageCircle, Trash2, X, Phone, Home } from 'lucide-react'
+import { Users, Building2, DoorOpen, UserPlus, MessageCircle, Trash2, X, Phone, Home, Pencil } from 'lucide-react'
 
 export default function Tenants() {
   const [properties, setProperties] = useState([])
@@ -8,6 +8,7 @@ export default function Tenants() {
   const [tenants, setTenants] = useState([])
   const [unitForm, setUnitForm] = useState({ property_id: '', unit_name: '', rent_amount: '' })
   const [tenantForm, setTenantForm] = useState({ full_name: '', phone: '', unit_id: '' })
+  const [editingId, setEditingId] = useState(null)
 
   async function load() {
     const { data: { user } } = await supabase.auth.getUser()
@@ -28,12 +29,29 @@ export default function Tenants() {
   async function addTenant(e) {
     e.preventDefault()
     const { data: { user } } = await supabase.auth.getUser()
-    const { error } = await supabase.from('tenants').insert([{ ...tenantForm, user_id: user.id }])
-    if (error) alert(error.message); else { setTenantForm({ full_name: '', phone: '', unit_id: '' }); load() }
+    if (!user) { alert('Please login again'); return }
+
+    if (editingId) {
+      const { error } = await supabase.from('tenants').update(tenantForm).eq('id', editingId).eq('user_id', user.id)
+      if (error) { alert(error.message); return }
+      setEditingId(null)
+    } else {
+      const { error } = await supabase.from('tenants').insert([{ ...tenantForm, user_id: user.id }])
+      if (error) { alert(error.message); return }
+    }
+    setTenantForm({ full_name: '', phone: '', unit_id: '' })
+    load()
+  }
+
+  function editTenant(t) {
+    setEditingId(t.id)
+    setTenantForm({ full_name: t.full_name || '', phone: t.phone || '', unit_id: t.unit_id || '' })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   async function deleteTenant(id, name) {
     if (!confirm(`Delete ${name} and all their payment history? This cannot be undone.`)) return
     await supabase.from('payments').delete().eq('tenant_id', id)
+    await supabase.from('invoices').delete().eq('tenant_id', id)
     const { error } = await supabase.from('tenants').delete().eq('id', id)
     if (error) alert(error.message); else alert(`${name} deleted successfully`)
     load()
@@ -52,6 +70,8 @@ export default function Tenants() {
     return `https://wa.me/${intl}?text=${encodeURIComponent(`Hi ${t.full_name}, your rent of Ksh ${t.units?.rent_amount} is due. Kindly pay. - RentFlow`)}`
   }
 
+  const occupiedUnitIds = new Set(tenants.filter(t=>t.id!==editingId).map(t=>t.unit_id))
+  const vacantUnits = units.filter(u=>!occupiedUnitIds.has(u.id))
   const input = {flex:'1 1 180px',padding:'13px 14px',borderRadius:14,border:'1px solid #e2e8f0',background:'#f8fafc',fontSize:15,outline:'none',boxSizing:'border-box'}
   const btn = {display:'flex',alignItems:'center',gap:8,background:'linear-gradient(135deg,#16a34a,#22c55e)',color:'#fff',border:0,padding:'13px 18px',borderRadius:14,fontWeight:800,cursor:'pointer'}
   const card = {background:'#fff',borderRadius:22,padding:20,marginTop:16,boxShadow:'0 10px 30px rgba(15,23,42,0.07)'}
@@ -80,7 +100,7 @@ export default function Tenants() {
         <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:14}}>
           {units.map(u=>(
             <span key={u.id} style={{display:'flex',alignItems:'center',gap:7,background:'#f0fdf4',border:'1px solid #bbf7d0',color:'#166534',padding:'8px 11px',borderRadius:99,fontSize:13,fontWeight:700}}>
-              <Home size={14}/> {u.properties?.name} - {u.unit_name} - Ksh {(u.rent_amount||0).toLocaleString()}
+              <Home size={14}/> {u.properties?.name} - {u.unit_name} - Ksh {(u.rent_amount||0).toLocaleString()} - {tenants.find(t=>t.unit_id===u.id) ? 'Occupied' : 'Vacant'}
               <button type="button" onClick={()=>deleteUnit(u.id,u.unit_name)} style={{background:'none',border:0,color:'#dc2626',cursor:'pointer',display:'flex',padding:0}}><X size={15}/></button>
             </span>
           ))}
@@ -88,15 +108,15 @@ export default function Tenants() {
       </div>
 
       <div style={card}>
-        <h3 style={head}><span style={iconBox}><UserPlus size={21}/></span> 2. Add Tenant</h3>
+        <h3 style={head}><span style={iconBox}><UserPlus size={21}/></span> {editingId ? 'Edit Tenant' : '2. Add Tenant'}</h3>
         <form onSubmit={addTenant} style={{display:'flex',gap:10,flexWrap:'wrap',marginTop:16}}>
           <input style={input} placeholder="Full Name" value={tenantForm.full_name} onChange={e=>setTenantForm({...tenantForm,full_name:e.target.value})} required />
           <input style={input} placeholder="Phone 0712345678" value={tenantForm.phone} onChange={e=>setTenantForm({...tenantForm,phone:e.target.value})} required />
           <select style={input} value={tenantForm.unit_id} onChange={e=>setTenantForm({...tenantForm,unit_id:e.target.value})} required>
             <option value="">Select Unit</option>
-            {units.map(u=><option key={u.id} value={u.id}>{u.properties?.name} - {u.unit_name} - Ksh {u.rent_amount}</option>)}
+            {vacantUnits.map(u=><option key={u.id} value={u.id}>{u.properties?.name} - {u.unit_name} - Ksh {u.rent_amount} - Vacant</option>)}
           </select>
-          <button style={btn}><UserPlus size={18}/> Add Tenant</button>
+          <button style={btn}><UserPlus size={18}/> {editingId ? 'Save Changes' : 'Add Tenant'}</button>
         </form>
       </div>
 
@@ -112,6 +132,7 @@ export default function Tenants() {
             </div>
           </div>
           <div style={{display:'flex',gap:8}}>
+            <button onClick={()=>editTenant(t)} style={{display:'flex',alignItems:'center',gap:7,background:'#0f172a',color:'#fff',border:0,padding:'11px 14px',borderRadius:14,fontWeight:800,cursor:'pointer'}}><Pencil size={16}/> Edit</button>
             <a href={waLink(t)} target="_blank" rel="noreferrer" style={{textDecoration:'none'}}><button style={{...btn,padding:'11px 14px'}}><MessageCircle size={17}/> WhatsApp</button></a>
             <button onClick={()=>deleteTenant(t.id,t.full_name)} style={{display:'flex',alignItems:'center',gap:7,background:'#fef2f2',color:'#dc2626',border:'1px solid #fecaca',padding:'11px 14px',borderRadius:14,fontWeight:800,cursor:'pointer'}}><Trash2 size={17}/> Delete</button>
           </div>
@@ -120,3 +141,4 @@ export default function Tenants() {
     </div>
   )
 }
+
