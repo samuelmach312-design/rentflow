@@ -20,9 +20,42 @@ export default function Payments() {
   async function add(e) {
     e.preventDefault()
     const { data: { user } } = await supabase.auth.getUser()
-    const { error } = await supabase.from('payments').insert([{ tenant_id: form.tenant_id, amount: parseInt(form.amount), month: form.month, mpesa_code: form.mpesa_code, user_id: user.id }])
+    if (!user) { alert('Please login again'); return }
+
+    const { error } = await supabase.from('payments').insert([{
+      tenant_id: form.tenant_id,
+      amount: parseInt(form.amount),
+      month: form.month,
+      mpesa_code: form.mpesa_code,
+      method: form.mpesa_code ? 'M-Pesa' : 'Cash',
+      user_id: user.id
+    }])
     if (error) { alert(error.message); return }
-    setForm({ ...form, amount: '', mpesa_code: '' }); load()
+
+    // Sync invoice status
+    const { data: invoice } = await supabase
+      .from('invoices')
+      .select('*')
+      .eq('tenant_id', form.tenant_id)
+      .eq('month', form.month)
+      .eq('user_id', user.id)
+      .maybeSingle()
+
+    if (invoice) {
+      const { data: pays } = await supabase
+        .from('payments')
+        .select('amount')
+        .eq('tenant_id', form.tenant_id)
+        .eq('month', form.month)
+        .eq('user_id', user.id)
+
+      const totalPaid = (pays || []).reduce((s,x)=>s+(x.amount||0),0)
+      const status = totalPaid >= invoice.amount ? 'paid' : 'partial'
+      await supabase.from('invoices').update({ status }).eq('id', invoice.id)
+    }
+
+    setForm({ ...form, amount: '', mpesa_code: '' })
+    load()
   }
 
   const currentMonth = new Date().toISOString().slice(0, 7)
@@ -71,7 +104,7 @@ export default function Payments() {
           <p style={{marginTop:12,color:'#166534',display:'flex',gap:8,alignItems:'center',fontWeight:700}}><CheckCircle2 size={18}/> All tenants have paid</p>
         ) : arrears.map(t=>(
           <div key={t.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginTop:10,background:'#fff',padding:14,borderRadius:16}}>
-            <span><b>{t.full_name}</b><div style={{color:'#64748b',fontSize:13}}>Unit {t.units?.unit_name} - Owes Ksh {(t.units?.rent_amount||0).toLocaleString()}</div></span>
+            <span><b>{t.full_name}</b><div style={{color:'#64748b',fontSize:13}}>Unit {t.units?.unit_name} - Owes Ksh {((t.units?.rent_amount||0) - (paidByTenant[t.id]||0)).toLocaleString()}</div></span>
             <a href={`https://wa.me/${waNumber(t.phone)}?text=${encodeURIComponent(`Hi ${t.full_name}, your rent for ${currentMonth} of Ksh ${t.units?.rent_amount} is still pending. Please pay via M-Pesa. Thank you!`)}`} target="_blank" rel="noreferrer" style={{textDecoration:'none'}}>
               <button style={{...greenBtn,padding:'10px 13px'}}><MessageCircle size={16}/> Remind</button>
             </a>
@@ -120,3 +153,4 @@ export default function Payments() {
     </div>
   )
 }
+
