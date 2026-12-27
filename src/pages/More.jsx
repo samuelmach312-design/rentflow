@@ -1,10 +1,10 @@
 ﻿import { Link } from 'react-router-dom'
-import { Building2, UserCog, BarChart3, Bot, User, CreditCard, CircleDollarSign, ShieldCheck, FileText, RotateCcw, ChevronRight, Menu } from 'lucide-react'
+import { Building2, UserCog, BarChart3, Bot, User, CreditCard, CircleDollarSign, ShieldCheck, FileText, AlertTriangle, RotateCcw, ChevronRight, Menu } from 'lucide-react'
 
 export default function More() {
   const links = [
     { to:'/properties', Icon:Building2, label:'Properties' },
-    { to:'/invoices', Icon:FileText, label:'Invoices' },
+    { to:'/invoices', Icon:FileText, AlertTriangle, label:'Invoices' },
     { to:'/caretakers', Icon:UserCog, label:'Caretakers' },
     { to:'/reports', Icon:BarChart3, label:'Reports' },
     { to:'/ai', Icon:Bot, label:'AI Assistant' },
@@ -14,7 +14,7 @@ export default function More() {
   const legal = [
     { to:'/pricing', Icon:CircleDollarSign, label:'Pricing' },
     { to:'/privacy', Icon:ShieldCheck, label:'Privacy Policy' },
-    { to:'/terms', Icon:FileText, label:'Terms of Service' },
+    { to:'/terms', Icon:FileText, AlertTriangle, label:'Terms of Service' },
     { to:'/refund', Icon:RotateCcw, label:'Refund Policy' },
   ]
   const render = (items) => (
@@ -40,4 +40,5 @@ export default function More() {
     </div>
   )
 }
+
 

@@ -24,6 +24,7 @@ import Terms from './pages/Terms'
 import Refund from './pages/Refund'
 import Pricing from './pages/Pricing'
 import Invoices from './pages/Invoices'
+import Arrears from './pages/Arrears'
 
 function TopBar() {
   return (
@@ -119,6 +120,7 @@ export default function App() {
               <Route path="/tenants" element={<Tenants />} />
               <Route path="/payments" element={<Payments />} />
               <Route path="/invoices" element={<Invoices />} />
+              <Route path="/arrears" element={<Arrears />} />
               <Route path="/caretakers" element={<Caretakers />} />
               <Route path="/reports" element={<Reports />} />
               <Route path="/ai" element={<AI />} />
@@ -141,6 +143,7 @@ export default function App() {
     </BrowserRouter>
   )
 }
+
 
 
 
