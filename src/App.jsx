@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from 'react'
 import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom'
+import { Analytics } from '@vercel/analytics/react'
 import { Bell, CircleUserRound } from 'lucide-react'
 import { supabase } from './supabaseClient'
 import Dashboard from './pages/Dashboard'
@@ -80,6 +81,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <Analytics />
       {!user ? (
         <div style={{ background: '#f8fafc', minHeight: '100vh' }}>
           <Routes>
@@ -143,6 +145,8 @@ export default function App() {
     </BrowserRouter>
   )
 }
+
+
 
 
 
