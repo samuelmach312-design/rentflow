@@ -23,6 +23,7 @@ import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import Refund from './pages/Refund'
 import Pricing from './pages/Pricing'
+import Invoices from './pages/Invoices'
 
 function TopBar() {
   return (
@@ -117,6 +118,7 @@ export default function App() {
               <Route path="/properties" element={<Properties />} />
               <Route path="/tenants" element={<Tenants />} />
               <Route path="/payments" element={<Payments />} />
+              <Route path="/invoices" element={<Invoices />} />
               <Route path="/caretakers" element={<Caretakers />} />
               <Route path="/reports" element={<Reports />} />
               <Route path="/ai" element={<AI />} />
@@ -139,6 +141,7 @@ export default function App() {
     </BrowserRouter>
   )
 }
+
 
 
 

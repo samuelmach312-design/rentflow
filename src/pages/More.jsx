@@ -4,6 +4,7 @@ import { Building2, UserCog, BarChart3, Bot, User, CreditCard, CircleDollarSign,
 export default function More() {
   const links = [
     { to:'/properties', Icon:Building2, label:'Properties' },
+    { to:'/invoices', Icon:FileText, label:'Invoices' },
     { to:'/caretakers', Icon:UserCog, label:'Caretakers' },
     { to:'/reports', Icon:BarChart3, label:'Reports' },
     { to:'/ai', Icon:Bot, label:'AI Assistant' },
@@ -39,3 +40,4 @@ export default function More() {
     </div>
   )
 }
+
